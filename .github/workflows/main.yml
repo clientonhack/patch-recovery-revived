@@ -1,0 +1,23 @@
+name: Patch Recovery
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Direct link to recovery.img'
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch
+        run: |
+          sudo apt-get update && sudo apt-get install -y p7zip-full unzip wget default-jre-headless
+          wget -O recovery.img "${{ github.event.inputs.url }}"
+          chmod +x patch-recovery.sh binaries/*
+          ./patch-recovery.sh recovery.img SM-A145P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patched-recovery
+          path: output/*.tar
